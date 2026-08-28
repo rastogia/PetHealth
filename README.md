@@ -4,46 +4,63 @@ A portable, always-with-you health record for your pet — vaccinations, medicat
 
 ## Spec-driven development
 
-This project is built from written specs. **Read before you code:**
-
 - **MVP spec:** [`docs/specs/pet-health-app-mvp-spec.md`](docs/specs/pet-health-app-mvp-spec.md)
 - **Workflow:** [`docs/SPEC-DRIVEN.md`](docs/SPEC-DRIVEN.md)
-- **Agent guide:** [`AGENTS.md`](AGENTS.md)
-- **Current plan:** [`docs/superpowers/plans/2026-08-29-project-foundation.md`](docs/superpowers/plans/2026-08-29-project-foundation.md)
+- **Full MVP plan:** [`docs/superpowers/plans/2026-08-29-full-mvp.md`](docs/superpowers/plans/2026-08-29-full-mvp.md)
+
+## Features (MVP complete)
+
+- Pet profiles with photo, species, breed, DOB, weight
+- Vaccination tracker with due-date reminders
+- Medication tracker with "mark as taken" and daily reminders
+- Vet visit log with photo attachments
+- Allergies & conditions tagged list
+- Reminders hub across all pets
+- Weight tracker with chart
+- Scan-to-fill via Gemini API (review before save)
+- PDF export & share
+- Local SQLite storage + optional Supabase cloud sync
+- Phone OTP auth when Supabase is configured; local mode otherwise
 
 ## Tech stack
 
 | Layer | Choice |
 |-------|--------|
 | Frontend | Flutter (Dart) |
-| State | Riverpod |
-| Backend | Supabase (auth, Postgres, storage) — Phase 2 |
-| Notifications | flutter_local_notifications — Phase 3 |
-| Scan-to-fill | Google Gemini API — Phase 5 |
+| State | Riverpod + go_router |
+| Local DB | SQLite (sqflite) |
+| Cloud | Supabase (auth, Postgres, storage) |
+| Notifications | flutter_local_notifications |
+| Scan-to-fill | Google Gemini API |
+| PDF export | pdf + printing |
 
 ## Getting started
 
-### Prerequisites
-
-- Flutter 3.24+ ([install guide](https://docs.flutter.dev/get-started/install))
-- Android Studio or VS Code with Flutter extension
-
-### Setup
-
 ```bash
-# Clone the repo
 git clone https://github.com/rastogia/PetHealth.git
 cd PetHealth
-
-# Install dependencies
 flutter pub get
-
-# Copy env template (fill in when Supabase/Gemini are configured)
-cp .env.example .env
-
-# Run on Android emulator or device
+cp .env.example .env   # optional: add Supabase + Gemini keys
 flutter run
 ```
+
+### Environment variables (.env)
+
+| Key | Purpose |
+|-----|---------|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_ANON_KEY` | Supabase anon key |
+| `GEMINI_API_KEY` | Google Gemini API for scan-to-fill |
+
+Without `.env`, the app runs in **local-only mode** — all data stored on device.
+
+### Supabase setup
+
+1. Create a Supabase project
+2. Run `supabase/migrations/001_initial_schema.sql` in the SQL editor
+3. Enable phone auth in Supabase dashboard
+4. Create a `pet-attachments` storage bucket
+5. Add keys to `.env`
 
 ### Verify
 
@@ -56,25 +73,14 @@ flutter test
 
 ```
 lib/
-├── app/           # App shell, routing
-├── core/          # Theme, constants
-├── features/      # Feature modules (home, onboarding, etc.)
-└── shared/        # Shared models, widgets
-docs/
-├── specs/         # Product specs (source of truth)
-└── superpowers/
-    └── plans/     # Implementation plans
+├── app/              # App shell, routing
+├── core/             # Config, database, services, theme
+├── data/             # Repositories, providers
+├── features/         # Feature screens
+└── shared/           # Models, widgets
+supabase/migrations/  # Postgres schema
+docs/specs/           # Product specs
 ```
-
-## Build phases
-
-1. **Foundation** (current) — Flutter skeleton, theme, spec docs
-2. **Auth** — Supabase phone OTP
-3. **Pet profiles** — CRUD
-4. **Records** — Vaccinations, medications, vet visits, allergies
-5. **Scan-to-fill** — Gemini OCR pipeline
-6. **Dashboard** — Reminders hub, home screen
-7. **Polish** — Export PDF, onboarding, store assets
 
 ## License
 
